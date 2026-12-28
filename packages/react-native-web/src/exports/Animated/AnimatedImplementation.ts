@@ -215,7 +215,7 @@ const spring = function (
       },
 
       _isUsingNativeDriver: function (): boolean {
-        return config.useNativeDriver || false;
+        return false; // there is no native driver on web
       }
     }
   );
@@ -269,7 +269,7 @@ const timing = function (
       },
 
       _isUsingNativeDriver: function (): boolean {
-        return config.useNativeDriver || false;
+        return false; // there is no native driver on web
       }
     }
   );
@@ -311,7 +311,7 @@ const decay = function (
       },
 
       _isUsingNativeDriver: function (): boolean {
-        return config.useNativeDriver || false;
+        return false; // there is no native driver on web
       }
     }
   );

@@ -15,6 +15,7 @@ import AnimatedImplementation, {
   type CompositeAnimation
 } from '../AnimatedImplementation';
 import type { EndCallback } from '../animations/Animation';
+import type AnimatedValue from '../nodes/AnimatedValue';
 
 const AnimatedInterpolation = Animated.Interpolation;
 
@@ -83,6 +84,53 @@ describe('Animated', () => {
 
       expect(animation._startNativeLoop).toHaveBeenCalledWith(3);
       expect(animation.start).not.toHaveBeenCalled();
+    });
+
+    test.each([
+      [
+        'timing',
+        (value: AnimatedValue, onComplete: EndCallback) =>
+          AnimatedImplementation.timing(value, {
+            useNativeDriver: true,
+            toValue: 1,
+            duration: 100,
+            onComplete
+          })
+      ],
+      [
+        'spring',
+        (value: AnimatedValue, onComplete: EndCallback) =>
+          AnimatedImplementation.spring(value, {
+            useNativeDriver: true,
+            toValue: 1,
+            onComplete
+          })
+      ],
+      [
+        'decay',
+        (value: AnimatedValue, onComplete: EndCallback) =>
+          AnimatedImplementation.decay(value, {
+            useNativeDriver: true,
+            velocity: 1,
+            onComplete
+          })
+      ]
+    ])('repeats a %s animation in a loop', (_, createAnimation) => {
+      vi.useFakeTimers();
+
+      try {
+        const onComplete = vi.fn();
+        const onEnd = vi.fn();
+        const animation = createAnimation(new Animated.Value(0), onComplete);
+
+        AnimatedImplementation.loop(animation, { iterations: 3 }).start(onEnd);
+        vi.advanceTimersByTime(20000);
+
+        expect(onComplete).toHaveBeenCalledTimes(3);
+        expect(onEnd).toHaveBeenCalledExactlyOnceWith({ finished: true });
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     test('fails when a value explicitly requires the native module', () => {
